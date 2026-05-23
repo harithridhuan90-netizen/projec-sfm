@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Food Security: Paddy Growth Model</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Tailwind green-50 */
+            color: #1f2937; /* Tailwind gray-800 */
+        }
+        .math-container {
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(22, 163, 74, 0.2);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        #analysis-card {
+            transition: all 0.3s ease-in-out;
+            opacity: 0.5;
+        }
+        #analysis-card.active {
+            opacity: 1;
+            border-color: #16a34a; /* green-600 */
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(22, 163, 74, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <header class="max-w-7xl mx-auto mb-8">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-green-800 tracking-tight">Crop Dynamics & Calculus</h1>
+                <p class="text-green-600 font-medium mt-1">BSc SFM: Food Security Interactive Module</p>
+            </div>
+            <div class="hidden md:block bg-green-100 p-3 rounded-lg border border-green-200">
+                <p class="text-sm text-green-800"><strong>Scenario:</strong> <em>Oryza sativa</em> (MR297) Growth</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Theory & Context -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <section class="glass-panel p-6 rounded-2xl">
+                <h2 class="text-xl font-semibold text-green-700 mb-3 border-b border-green-200 pb-2">The Bioscience Problem</h2>
+                <p class="text-sm leading-relaxed mb-4">
+                    In Malaysian food security, predicting the yield of staple crops like the **MR297 Paddy Variety** is critical. 
+                    Growth isn't linear; plants start slow, grow rapidly during the vegetative/reproductive phases, and plateau as they mature.
+                </p>
+                <p class="text-sm leading-relaxed">
+                    By plotting the Total Biomass/Yield over time as a function \( f(x) \), we can use its derivative \( f'(x) \) to find the <strong>Daily Growth Rate</strong>. 
+                    Knowing exactly when the growth rate peaks tells agronomists exactly when to apply fertilizers for maximum nutrient uptake, directly impacting national food reserves.
+                </p>
+                <div class="mt-4 p-3 bg-gray-50 rounded-lg text-xs text-gray-500 border border-gray-200">
+                    <strong>Data Source Context:</strong> Modeled using Logistic Growth parameters referencing guidelines from the Malaysian Agricultural Research and Development Institute (MARDI) and Dept. of Agriculture (DOA) crop schedules.
+                </div>
+            </section>
+
+            <section class="glass-panel p-6 rounded-2xl">
+                <h2 class="text-xl font-semibold text-green-700 mb-3 border-b border-green-200 pb-2">Mathematical Model</h2>
+                <p class="text-sm mb-2"><strong>Total Biomass Function \( f(x) \):</strong> Represents cumulative crop yield (kg/ha) at day \( x \).</p>
+                <div class="math-container text-center bg-green-50 rounded p-2 mb-4">
+                    \[ f(x) = \frac{L}{1 + e^{-k(x - x_0)}} \]
+                </div>
+                <ul class="text-xs text-gray-600 mb-4 list-disc pl-5">
+                    <li>\( L = 8000 \) (Carrying capacity: Max yield ~8,000 kg/ha)</li>
+                    <li>\( k = 0.12 \) (Steepness of the growth curve)</li>
+                    <li>\( x_0 = 55 \) (Midpoint of growth: Day 55)</li>
+                </ul>
+
+                <p class="text-sm mb-2"><strong>Derivative \( f'(x) \):</strong> The instantaneous rate of change (kg/ha/day). <em>(Chain and Quotient Rules applied)</em></p>
+                <div class="math-container text-center bg-blue-50 rounded p-2">
+                    \[ f'(x) = \frac{L \cdot k \cdot e^{-k(x - x_0)}}{(1 + e^{-k(x - x_0)})^2} \]
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column: Interactive Chart & Analysis -->
+        <div class="lg:col-span-7 flex flex-col space-y-6">
+            
+            <section class="glass-panel p-6 rounded-2xl flex-grow">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-green-700">Interactive Growth Curve</h2>
+                    <span class="animate-pulse bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded border border-green-300">Click graph to analyze</span>
+                </div>
+                
+                <div class="relative w-full h-[350px] md:h-[400px]">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </section>
+
+            <section id="analysis-card" class="glass-panel p-6 rounded-2xl bg-white border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Real-time Derivative Analysis
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <p class="text-xs text-gray-500 uppercase font-semibold">Time (\( x \))</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1"><span id="val-x">--</span> <span class="text-sm font-normal text-gray-500">days</span></p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+                        <p class="text-xs text-green-600 uppercase font-semibold">Total Yield \( f(x) \)</p>
+                        <p class="text-2xl font-bold text-green-700 mt-1"><span id="val-fx">--</span> <span class="text-sm font-normal text-green-600 opacity-70">kg/ha</span></p>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                        <p class="text-xs text-blue-600 uppercase font-semibold">Growth Rate \( f'(x) \)</p>
+                        <p class="text-2xl font-bold text-blue-700 mt-1"><span id="val-fpx">--</span> <span class="text-sm font-normal text-blue-600 opacity-70">kg/day</span></p>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl">
+                    <h3 class="text-sm font-semibold text-indigo-800 mb-1">Bioscience Expert Interpretation:</h3>
+                    <p id="layman-text" class="text-sm text-indigo-900 leading-relaxed">
+                        Interact with the graph above to see how the mathematical derivative translates into real-world agricultural decision making.
+                    </p>
+                </div>
+            </section>
+            
+        </div>
+    </main>
+
+    <script>
+        // --- 1. Bioscience Mathematical Parameters ---
+        const L = 8000;      // Carrying capacity (Max yield in kg/ha)
+        const k = 0.12;      // Growth rate constant
+        const x0 = 55;       // Inflection point (Day of maximum growth rate)
+        const maxDays = 110; // Total crop cycle length for MR297
+
+        // Total Biomass Function: f(x)
+        function calculateTotalBiomass(x) {
+            return L / (1 + Math.exp(-k * (x - x0)));
+        }
+
+        // Derivative Function (Rate of Growth): f'(x)
+        function calculateGrowthRate(x) {
+            const expTerm = Math.exp(-k * (x - x0));
+            return (L * k * expTerm) / Math.pow((1 + expTerm), 2);
+        }
+
+        // --- 2. Generate Data for Chart ---
+        const labels = [];
+        const biomassData = [];
+        const derivativeData = [];
+
+        for (let i = 0; i <= maxDays; i += 1) {
+            labels.push(i);
+            biomassData.push(calculateTotalBiomass(i));
+            // We scale the derivative data purely for visual overlay on the same chart,
+            // but the true Y-axis values will be read dynamically on click.
+            derivativeData.push(calculateGrowthRate(i) * 10); 
+        }
+
+        // --- 3. Chart.js Initialization ---
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        
+        const gradientBiomass = ctx.createLinearGradient(0, 0, 0, 400);
+        gradientBiomass.addColorStop(0, 'rgba(22, 163, 74, 0.5)'); // Tailwind green-600
+        gradientBiomass.addColorStop(1, 'rgba(22, 163, 74, 0.0)');
+
+        const myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Total Biomass/Yield f(x) [kg/ha]',
+                        data: biomassData,
+                        borderColor: '#16a34a', // green-600
+                        backgroundColor: gradientBiomass,
+                        borderWidth: 3,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Growth Rate f\'(x) [Scaled for view]',
+                        data: derivativeData,
+                        borderColor: '#3b82f6', // blue-500
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        pointHoverRadius: 0,
+                        fill: false,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { family: 'Inter' } }
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(255,255,255,0.9)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#1f2937',
+                        borderColor: '#d1d5db',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function(context) {
+                                if (context.datasetIndex === 0) {
+                                    return `Total: ${context.parsed.y.toFixed(1)} kg/ha`;
+                                }
+                                return `Rate: ${calculateGrowthRate(context.parsed.x).toFixed(2)} kg/ha/day`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Days After Transplanting (x)', font: { weight: 'bold' } },
+                        grid: { display: false }
+                    },
+                    y: {
+                        title: { display: true, text: 'Biomass / Yield', font: { weight: 'bold' } },
+                        beginAtZero: true
+                    }
+                },
+                animation: {
+                    duration: 2500,
+                    easing: 'easeOutQuart'
+                },
+                onClick: (e, activeEls) => {
+                    if (activeEls.length > 0) {
+                        const index = activeEls[0].index;
+                        const dayX = labels[index];
+                        updateAnalysis(dayX);
+                    }
+                }
+            }
+        });
+
+        // --- 4. Interactive Logic & Layman Explanations ---
+        function updateAnalysis(dayX) {
+            const fx = calculateTotalBiomass(dayX);
+            const fpx = calculateGrowthRate(dayX);
+
+            // Update DOM
+            document.getElementById('val-x').innerText = dayX;
+            document.getElementById('val-fx').innerText = fx.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1});
+            document.getElementById('val-fpx').innerText = fpx.toFixed(2);
+
+            // Activate Card styling
+            document.getElementById('analysis-card').classList.add('active');
+
+            // Generate Bioscience / Layman explanation based on derivative
+            const explanationElement = document.getElementById('layman-text');
+            
+            if (dayX < 30) {
+                explanationElement.innerHTML = `<strong>Vegetative Stage (Early Growth):</strong> At Day ${dayX}, the derivative (growth rate) is low at <strong>${fpx.toFixed(2)} kg/day</strong>. The crop is focusing on root establishment and initial leaf growth. In food security management, early weed control is critical here, but heavy fertilizers aren't needed yet.`;
+            } 
+            else if (dayX >= 30 && dayX < 50) {
+                explanationElement.innerHTML = `<strong>Active Tillering Stage:</strong> The derivative is accelerating rapidly! The plant is adding <strong>${fpx.toFixed(2)} kg/ha</strong> every single day. This positive slope indicates the crop needs substantial nitrogen. Top-dressing fertilizer right now maximizes crop yield potential.`;
+            }
+            else if (dayX >= 50 && dayX <= 60) {
+                explanationElement.innerHTML = `<strong>Inflection Point (Max Growth):</strong> Look at the derivative! It hits its absolute peak around day 55 (approx <strong>${fpx.toFixed(2)} kg/ha/day</strong>). The plant is in the reproductive/booting stage, rapidly converting energy into panicles (grain heads). Water management here is non-negotiable for food security.`;
+            }
+            else if (dayX > 60 && dayX < 90) {
+                explanationElement.innerHTML = `<strong>Grain Filling Stage:</strong> The total yield \( f(x) \) is very high, but notice the derivative \( f'(x) \) is <em>decreasing</em>. The plant is still growing, adding <strong>${fpx.toFixed(2)} kg/day</strong>, but the <em>rate</em> of new growth is slowing down as grains harden. Pests (like birds/insects) are the main threat here.`;
+            }
+            else {
+                explanationElement.innerHTML = `<strong>Ripening & Harvest Stage:</strong> The derivative is approaching zero (<strong>${fpx.toFixed(2)} kg/day</strong>). The plant has stopped accumulating new mass and is drying out. The curve \( f(x) \) has flatlined at the carrying capacity (maximum yield). Time to deploy harvesters to secure the national rice supply!`;
+            }
+        }
+    </script>
+</body>
+</html>
